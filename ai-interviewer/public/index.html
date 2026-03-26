@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Interviewer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- DASHBOARD -->
+<section class="page active" id="dashboard">
+    <h1>AI Interviewer</h1>
+
+    <div class="cards">
+        <div class="card" onclick="go('customize')">Resume</div>
+        <div class="card" onclick="go('interview')">Interview</div>
+        <div class="card" onclick="go('feedback')">Feedback</div>
+    </div>
+
+    <input type="text" id="userName" placeholder="Enter your name">
+    <button type="button" onclick="go('job')">Start Setup</button>
+</section>
+
+<!-- RESUME -->
+<section class="page" id="customize">
+    <h2>Resume Upload & Analysis</h2>
+    <p>Upload your resume (PDF or DOCX) for personalized interview questions.</p>
+    <input type="file" id="resumeFile" accept=".pdf,.docx,.doc">
+    <button type="button" onclick="uploadResume()">Upload & Analyze Resume</button>
+    <div id="analysisResult"></div>
+    <div class="nav">
+        <button type="button" onclick="go('dashboard')">Back</button>
+    </div>
+</section>
+
+<!-- JOB INFO -->
+<section class="page" id="job">
+    <h2>Job Information</h2>
+
+    <input type="text" id="jobRole" placeholder="Job Role">
+    
+    <select id="experience">
+        <option>Fresher</option>
+        <option>Intermediate</option>
+        <option>Experienced</option>
+    </select>
+
+    <input type="text" id="company" placeholder="Company">
+
+    <div class="nav">
+        <button type="button" onclick="go('dashboard')">Back</button>
+        <button type="button" onclick="go('questions')">Next</button>
+    </div>
+</section>
+
+
+<!-- QUESTIONS -->
+<section class="page" id="questions">
+    <h2>Interview Questions</h2>
+    <div id="questionContainer">
+        <p>Loading questions...</p>
+    </div>
+    <div class="nav">
+        <button type="button" onclick="go('job')">Back</button>
+        <button type="button" onclick="go('review')">Complete Setup</button>
+    </div>
+</section>
+
+
+<!-- REVIEW -->
+<section class="page" id="review">
+    <h2>Review Interview Setup</h2>
+
+    <div class="review-box">
+        <p id="reviewName">✔ Name: Not set</p>
+        <p id="reviewJob">✔ Job Role: Not set</p>
+        <p id="reviewExp">✔ Experience: Not set</p>
+        <p id="reviewCompany">✔ Company: Not set</p>
+        <p>✔ Questions ready: 5 questions</p>
+    </div>
+
+    <button type="button" onclick="startInterviewFromReview()">Start Interview</button>
+    <button type="button" onclick="go('job')">Edit Details</button>
+</section>
+
+
+<!-- INTERVIEW -->
+<section class="page" id="interview">
+    <h2>Interview Running</h2>
+
+    <div class="video-box">
+        <div class="avatar">AI</div>
+        <div class="user-video">
+            <video id="userVideo" autoplay playsinline muted></video>
+            <canvas id="photoCanvas" style="display:none;"></canvas>
+            <div id="cameraPlaceholder" class="camera-placeholder">Camera Off</div>
+        </div>
+    </div>
+
+    <!-- Camera Controls -->
+    <div class="camera-controls">
+        <button type="button" id="startCameraBtn" class="camera-btn">📷 Start Camera</button>
+        <button type="button" id="takePhotoBtn" class="camera-btn" disabled>📸 Take Photo</button>
+        <button type="button" id="stopCameraBtn" class="camera-btn" disabled>⏹️ Stop Camera</button>
+    </div>
+
+    <div class="interview-status">
+        <span id="questionCounter">Question 1/5</span>
+        <span id="liveScore">Score: 0</span>
+    </div>
+
+    <p class="question" id="aiQuestion">
+        Click Start Interview to begin.
+    </p>
+
+    <!-- ===== NEW: Answer Section with Tabs ===== -->
+    <div class="answer-section">
+        <div class="answer-tabs">
+            <button type="button" id="speakTabBtn" class="tab-btn active">🎤 Speak</button>
+            <button type="button" id="typeTabBtn" class="tab-btn">📝 Type</button>
+        </div>
+        
+        <!-- Speech Mode -->
+        <div id="speechMode" class="mode active">
+            <div class="speech-indicator">
+                <div class="mic-icon">🎤</div>
+                <p>Click "Answer (Speak)" below and speak clearly</p>
+                <small style="color:#666; margin-top:10px; display:block;">Make sure your microphone is enabled</small>
+            </div>
+        </div>
+        
+        <!-- Type Mode -->
+        <div id="typeMode" class="mode">
+            <textarea id="typedAnswer" class="typed-answer" placeholder="Type your answer here... (min 20 characters for best score)"></textarea>
+            <button type="button" id="submitTypedBtn" class="submit-btn">📤 Submit Answer</button>
+        </div>
+    </div>
+    <!-- ===== END NEW SECTION ===== -->
+
+    <div class="nav">
+        <button type="button" id="startInterviewBtn">Start Interview</button>
+        <button type="button" id="answerBtn" disabled>Answer (Speak)</button>
+        <button type="button" onclick="go('review')">Redo Setup</button>
+    </div>
+
+    <!-- Photo Gallery -->
+    <div class="photo-section">
+        <h3>Your Interview Photos</h3>
+        <div id="photoGallery" class="photo-gallery"></div>
+    </div>
+</section>
+
+
+<!-- FEEDBACK -->
+<section class="page" id="feedback">
+    <h2>Interview Feedback</h2>
+
+    <div class="feedback">
+        <h3>Overall Performance</h3>
+        <div id="feedbackText" class="feedback-text">
+            Interview not completed yet.
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <span class="stat-label">Total Score:</span>
+                <span class="stat-value" id="finalScore">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Questions Answered:</span>
+                <span class="stat-value" id="questionsAnswered">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Photos Taken:</span>
+                <span class="stat-value" id="photosTaken">0</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav">
+        <button type="button" onclick="downloadReport()">📥 Download Report</button>
+        <button type="button" onclick="go('dashboard')">New Interview</button>
+    </div>
+</section>
+
+</div>
+
+<!-- Hidden audio element for speech (optional) -->
+<audio id="notificationSound" preload="auto" style="display:none;"></audio>
+
+<script src="script.js"></script>
+</body>
+</html>
